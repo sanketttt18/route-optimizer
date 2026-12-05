@@ -1,0 +1,107 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Preformatted
+from pathlib import Path
+
+pdf_path = Path("/mnt/data/Campus_Route_Optimizer_Step5_Product_V1_Guide.pdf")
+styles = getSampleStyleSheet()
+styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontSize=23, leading=29, alignment=TA_CENTER, textColor=colors.HexColor("#17365D"), spaceAfter=16))
+styles.add(ParagraphStyle(name="SubTitle", parent=styles["Normal"], fontSize=12, leading=18, alignment=TA_CENTER, textColor=colors.HexColor("#555555")))
+styles.add(ParagraphStyle(name="H1x", parent=styles["Heading1"], fontSize=17, leading=22, textColor=colors.HexColor("#17365D"), spaceBefore=12, spaceAfter=8))
+styles.add(ParagraphStyle(name="H2x", parent=styles["Heading2"], fontSize=12, leading=16, textColor=colors.HexColor("#24527A"), spaceBefore=8, spaceAfter=5))
+styles.add(ParagraphStyle(name="Bodyx", parent=styles["BodyText"], fontSize=9.5, leading=14, spaceAfter=6))
+styles.add(ParagraphStyle(name="Smallx", parent=styles["BodyText"], fontSize=8, leading=11))
+styles.add(ParagraphStyle(name="CodeX", parent=styles["Code"], fontSize=8, leading=11, backColor=colors.HexColor("#F2F4F7"), leftIndent=8, rightIndent=8, spaceBefore=4, spaceAfter=8))
+
+def footer(canvas, doc):
+    canvas.saveState()
+    canvas.setFont("Helvetica", 8)
+    canvas.setFillColor(colors.grey)
+    canvas.drawString(2*cm, 1.2*cm, "Campus Route Optimizer | Step 5 — Product V1")
+    canvas.drawRightString(A4[0]-2*cm, 1.2*cm, f"Page {doc.page}")
+    canvas.restoreState()
+
+story = []
+story += [Spacer(1, 4*cm), Paragraph("CAMPUS ROUTE OPTIMIZER", styles["CoverTitle"]),
+          Paragraph("Step 5 — Product V1: Working Interface and Evidence", styles["SubTitle"]),
+          Spacer(1, 1.2*cm),
+          Paragraph("<b>Soft Computing Project</b>", styles["SubTitle"]),
+          Paragraph("A practical guide to building, running, testing, and documenting the project interface.", styles["SubTitle"]),
+          Spacer(1, 5*cm),
+          Paragraph("Prepared as a project documentation starter. Replace example data and checklist placeholders with your own tested results and screenshots before submission.", styles["Smallx"]),
+          PageBreak()]
+
+story += [Paragraph("1. Project Overview", styles["H1x"]),
+          Paragraph("Campus Route Optimizer is a route-planning demo that takes a set of campus stops and searches for a shorter visiting order. The Product V1 interface lets a user edit location inputs, configure the optimizer, run it, and inspect the route and comparison results.", styles["Bodyx"]),
+          Paragraph("<b>Product goal:</b> demonstrate an end-to-end working application—not just an algorithm notebook—with understandable inputs, visible outputs, validation, and test evidence.", styles["Bodyx"]),
+          Paragraph("2. Core Techniques", styles["H1x"]),
+          Paragraph("<b>Route encoding:</b> each candidate solution is a permutation of stop indexes. Every stop is visited once, and the route returns to its starting stop for distance scoring.", styles["Bodyx"]),
+          Paragraph("<b>Distance / fitness:</b> calculate the sum of Euclidean distances between consecutive stops using their 2D coordinates. Lower distance is treated as a better candidate.", styles["Bodyx"]),
+          Paragraph("<b>Genetic Algorithm:</b> create an initial random population; use tournament selection; combine parents with Order Crossover (OX); apply swap mutation; preserve the best individual using elitism; repeat for a set number of generations.", styles["Bodyx"]),
+          Paragraph("<b>Baselines:</b> compare the GA route against a Nearest Neighbour route and a seeded random route using the same locations and distance calculation.", styles["Bodyx"]),
+          Paragraph("3. Product V1 Interface Features", styles["H1x"]),
+          Paragraph("The included Streamlit starter interface provides:", styles["Bodyx"]),
+          Paragraph("• Editable campus stop table with stop names and X/Y coordinates<br/>• Sidebar controls for population size, generations, mutation rate, and random seed<br/>• Run button that invokes the Genetic Algorithm<br/>• Optimized route sequence and distance metrics<br/>• Route plot with labeled stops<br/>• GA convergence chart showing best distance by generation<br/>• Baseline comparison for GA, Nearest Neighbour, and Random Route<br/>• Input validation messages for insufficient stops, missing values, blank names, and duplicate names", styles["Bodyx"]),
+          Paragraph("4. Technology Stack", styles["H1x"]),
+          Paragraph("<b>Python 3</b> for logic; <b>Streamlit</b> for the web interface; <b>Pandas</b> for tabular inputs/results; <b>Matplotlib</b> for route and convergence plots. The starter project is organized into app, optimizer, documentation, and dependency files.", styles["Bodyx"]),
+          Paragraph("5. Project Structure", styles["H1x"]),
+          Preformatted("campus-route-optimizer/\\n├── app.py\\n├── optimizer/\\n│   ├── genetic_algorithm.py\\n│   ├── baselines.py\\n│   └── __init__.py\\n├── docs/\\n│   └── STEP-5.md\\n├── requirements.txt\\n└── .gitignore", styles["CodeX"]),
+          Paragraph("6. Run Instructions", styles["H1x"]),
+          Preformatted("pip install -r requirements.txt\\nstreamlit run app.py", styles["CodeX"]),
+          Paragraph("Open the local Streamlit URL shown in the terminal (usually http://localhost:8501). Edit the sample stops, then click Optimize campus route. Use actual campus coordinates for meaningful project results.", styles["Bodyx"]),
+          PageBreak()]
+
+story += [Paragraph("7. Input Validation and Functional Tests", styles["H1x"]),
+          Paragraph("Run each test in the actual application and fill in the observed result. Do not mark tests as passed before executing them.", styles["Bodyx"])]
+
+data = [["Test case", "Expected result", "Observed result / status"]]
+tests = [
+    ("Valid input with 6+ stops", "Route, metrics, and charts are displayed", "Fill after running"),
+    ("Minimum 3 stops", "Optimization completes successfully", "Fill after running"),
+    ("Fewer than 3 stops", "Clear validation message; app does not crash", "Fill after running"),
+    ("Blank stop name", "Clear validation message", "Fill after running"),
+    ("Missing coordinate", "Clear validation message", "Fill after running"),
+    ("Duplicate stop names", "Clear validation message", "Fill after running"),
+    ("Route validity", "Every stop appears exactly once", "Fill after running"),
+    ("Distance consistency", "Displayed distance matches route-distance calculation", "Fill after running"),
+    ("Repeated run with same seed", "Results are reproducible for same settings", "Fill after running"),
+]
+data.extend(tests)
+tbl = Table(data, colWidths=[4.2*cm, 7.2*cm, 4.1*cm], repeatRows=1)
+tbl.setStyle(TableStyle([
+    ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#17365D")),
+    ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+    ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
+    ("FONTNAME", (0,1), (-1,-1), "Helvetica"),
+    ("FONTSIZE", (0,0), (-1,-1), 7.5),
+    ("LEADING", (0,0), (-1,-1), 10),
+    ("GRID", (0,0), (-1,-1), 0.4, colors.HexColor("#AAB4C0")),
+    ("VALIGN", (0,0), (-1,-1), "TOP"),
+    ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F5F7FA")]),
+    ("LEFTPADDING", (0,0), (-1,-1), 5),
+    ("RIGHTPADDING", (0,0), (-1,-1), 5),
+    ("TOPPADDING", (0,0), (-1,-1), 5),
+    ("BOTTOMPADDING", (0,0), (-1,-1), 5),
+]))
+story += [tbl, Spacer(1, 10),
+          Paragraph("8. Evidence to Capture", styles["H1x"]),
+          Paragraph("Create a docs/evidence/ folder in the GitHub repository and add genuine screenshots from your running application. Suggested evidence:", styles["Bodyx"]),
+          Paragraph("1. Input table and optimizer settings before running.<br/>2. Successful run showing optimized route and all distance metrics.<br/>3. Labeled route visualization.<br/>4. GA convergence graph and baseline comparison.<br/>5. Validation message after entering invalid input.<br/>6. Terminal/browser evidence that the app launches successfully.", styles["Bodyx"]),
+          Paragraph("<b>Screenshot placeholder checklist</b>", styles["H2x"]),
+          Paragraph("Screenshot 1: [Insert actual app input screenshot]<br/>Screenshot 2: [Insert actual results screenshot]<br/>Screenshot 3: [Insert actual route plot screenshot]<br/>Screenshot 4: [Insert actual convergence/comparison screenshot]<br/>Screenshot 5: [Insert actual validation screenshot]", styles["Bodyx"]),
+          Paragraph("9. Limitations and Honest Reporting", styles["H1x"]),
+          Paragraph("The sample coordinates are illustrative map units. Euclidean distance is not the same as actual road distance or travel time. The Genetic Algorithm is a heuristic and does not guarantee the global optimum. This starter version does not use live traffic, campus road-network restrictions, or GPS. Report only results you have measured yourself; do not invent accuracy, speed, or performance claims.", styles["Bodyx"]),
+          Paragraph("10. GitHub Submission Checklist", styles["H1x"]),
+          Paragraph("□ Create or use the required Step 5 branch (for example, step-5-product-v1).<br/>□ Commit the working interface and algorithm files.<br/>□ Add docs/STEP-5.md and this PDF if useful for your report.<br/>□ Add actual screenshots under docs/evidence/.<br/>□ Complete the test table with observed results.<br/>□ Update README with install/run steps and actual project data.<br/>□ Record team contributions and commit history.<br/>□ Verify that a fresh clone can install dependencies and launch the app.", styles["Bodyx"]),
+          Paragraph("11. Example Git Commands", styles["H1x"]),
+          Preformatted("git checkout -b step-5-product-v1\\ngit add .\\ngit commit -m \\"Build Product V1 interface and evidence docs\\"\\ngit push -u origin step-5-product-v1", styles["CodeX"]),
+          Paragraph("Before pushing, review the files and ensure screenshots, results, and documentation reflect your own execution.", styles["Bodyx"]),
+          Paragraph("12. Reference", styles["H1x"]),
+          Paragraph("Galgotias Soft Computing Project Selection — Step 5 Guide:<br/><link href=\\"https://galgotias-projects.github.io/Soft-Computing-Project-Selection/step-5-guide.html\\" color=\\"blue\\">https://galgotias-projects.github.io/Soft-Computing-Project-Selection/step-5-guide.html</link>", styles["Bodyx"])]
+
+doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, rightMargin=1.8*cm, leftMargin=1.8*cm, topMargin=1.8*cm, bottomMargin=2*cm, title="Campus Route Optimizer Step 5 Product V1 Guide", author="ChatGPT")
+doc.build(story, onFirstPage=footer, onLaterPages=footer)
+print(f"Created PDF: {pdf_path}")
